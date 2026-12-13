@@ -111,3 +111,5 @@ PI_MLOps/
 
 * Las consultas por mes y día (`cantidad_filmaciones_mes` y `cantidad_filmaciones_dia`) se calculan únicamente sobre registros con `date_added` no nulo, por lo que excluyen casi la totalidad del catálogo de Amazon Prime.
 * Las consultas por actor y director (`get_actor` y `get_director`) no reflejan el catálogo de Hulu debido a que dicha plataforma no provee esos campos.
+
+[https://pi-mlops-918s.onrender.com/docs](https://pi-mlops-918s.onrender.com/docs)
