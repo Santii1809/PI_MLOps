@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamScope · API de Streaming & Recomendaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-soft: #111521;
+      --card: rgba(20, 25, 39, 0.72);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fc;
+      --muted: #98a2b3;
+      --accent: #e50914;
+      --accent-2: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(229, 9, 20, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.20), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 42px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e50914, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-link:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .btn-link.primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 38px;
+    }
+
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #c7d2fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 15.5px;
+      margin-bottom: 24px;
+    }
+
+    .platforms-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .plat-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+
+    .plat-netflix { background: rgba(229, 9, 20, 0.16); color: #ff6b72; border-color: rgba(229, 9, 20, 0.3); }
+    .plat-amazon_prime { background: rgba(0, 168, 225, 0.16); color: #5cd6ff; border-color: rgba(0, 168, 225, 0.3); }
+    .plat-hulu { background: rgba(28, 231, 131, 0.15); color: #4ade80; border-color: rgba(28, 231, 131, 0.3); }
+    .plat-disney_plus { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(229, 9, 20, 0.22));
+      color: #ffffff;
+      border-color: rgba(129, 140, 248, 0.55);
+      box-shadow: 0 4px 18px var(--accent-glow);
+    }
+
+    /* Main Panel */
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header {
+      margin-bottom: 20px;
+    }
+
+    .panel-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .panel-header p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .endpoint-tag {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.14);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* Form Controls */
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .input-field, .select-field {
+      flex: 1;
+      min-width: 220px;
+      background: rgba(9, 11, 16, 0.75);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #e50914, #b91c1c);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 26px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 22px rgba(229, 9, 20, 0.35);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(229, 9, 20, 0.48);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .examples {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      color: #d0d5dd;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #ffffff;
+    }
+
+    /* Result Area */
+    .result-area {
+      min-height: 110px;
+      border-top: 1px solid var(--card-border);
+      padding-top: 22px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 14px;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(199, 210, 254, 0.25);
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 16px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+
+    .stat-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px 24px;
+    }
+
+    .stat-number {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .item-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(129, 140, 248, 0.4);
+    }
+
+    .item-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .rec-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .rec-card {
+      background: linear-gradient(160deg, rgba(99, 102, 241, 0.14), rgba(15, 23, 42, 0.7));
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rec-rank {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(229, 9, 20, 0.22);
+      color: #ff858c;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 38px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer a {
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-text">
+          <strong>StreamScope API</strong>
+          <span>Ingeniería de Datos &amp; MLOps</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a class="btn-link" href="https://github.com/Santii1809/PI_MLOps" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn-link primary" href="/docs">Swagger UI (/docs)</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="pill-status"><span class="dot"></span> API online · 22.998 títulos indexados</div>
+      <h1>Explorador y Recomendador de Streaming</h1>
+      <p>
+        Consultá el catálogo unificado de cuatro plataformas, analizá valoraciones reales y obtené
+        recomendaciones basadas en similitud de contenido (TF-IDF + coseno).
+      </p>
+      <div class="platforms-row">
+        <span class="plat-badge plat-netflix">Netflix</span>
+        <span class="plat-badge plat-amazon_prime">Amazon Prime</span>
+        <span class="plat-badge plat-hulu">Hulu</span>
+        <span class="plat-badge plat-disney_plus">Disney+</span>
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="recomendacion">Recomendación</button>
+      <button class="tab-btn" data-tab="score">Score por título</button>
+      <button class="tab-btn" data-tab="votos">Votos por título</button>
+      <button class="tab-btn" data-tab="actor">Actor</button>
+      <button class="tab-btn" data-tab="director">Director</button>
+      <button class="tab-btn" data-tab="mes">Estrenos por mes</button>
+      <button class="tab-btn" data-tab="dia">Estrenos por día</button>
+    </div>
+
+    <main class="panel">
+      <div class="panel-header">
+        <h2 id="panel-title">Sistema de Recomendación</h2>
+        <p id="panel-desc">Ingresá el nombre de una película o serie para descubrir 5 títulos similares según su descripción y géneros.</p>
+        <span class="endpoint-tag" id="panel-endpoint">GET /recomendacion/{titulo}</span>
+      </div>
+
+      <form id="query-form" class="search-bar">
+        <input id="text-input" class="input-field" type="text" placeholder="Ej. Toy Story, Inception, Stranger Things..." required />
+        <select id="select-input" class="select-field" style="display:none;"></select>
+        <button id="submit-btn" class="btn-submit" type="submit">Consultar</button>
+      </form>
+
+      <div class="examples" id="examples-row"></div>
+
+      <section class="result-area" id="result-area">
+        <div class="empty-state">Elegí un ejemplo o escribí una consulta para ver los resultados en vivo.</div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Proyecto Final de Ingeniería de Datos y Sistema de Recomendación · Construido con FastAPI &amp; scikit-learn ·
+      <a href="/docs">Ver documentación interactiva</a>
+    </footer>
+  </div>
+
+  <script>
+    const CONFIG = {
+      recomendacion: {
+        title: "Sistema de Recomendación",
+        desc: "Ingresá el nombre de una película o serie para descubrir 5 títulos similares según su descripción y géneros.",
+        endpoint: "GET /recomendacion/{titulo}",
+        type: "text",
+        placeholder: "Ej. Toy Story, Inception, Stranger Things...",
+        examples: ["Toy Story", "Inception", "Stranger Things", "The Matrix", "Frozen"],
+        url: (val) => `/recomendacion/${encodeURIComponent(val)}`
+      },
+      score: {
+        title: "Score Promedio por Título",
+        desc: "Consultá el año de estreno, plataforma y puntaje promedio (escala 0,5 a 5) de cualquier título.",
+        endpoint: "GET /score_titulo/{titulo}",
+        type: "text",
+        placeholder: "Ej. Lionheart, Frozen, Breaking Bad...",
+        examples: ["Lionheart", "Frozen", "Breaking Bad", "Naruto", "Shrek"],
+        url: (val) => `/score_titulo/${encodeURIComponent(val)}`
+      },
+      votos: {
+        title: "Cantidad de Valoraciones por Título",
+        desc: "Muestra cantidad de valoraciones y promedio solo si el título cumple con el umbral mínimo de 100 votos.",
+        endpoint: "GET /votos_titulo/{titulo}",
+        type: "text",
+        placeholder: "Ej. Lionheart, Legend of a Warrior, Click for Murder...",
+        examples: ["Lionheart", "Legend of a Warrior", "Click for Murder", "Toy Story"],
+        url: (val) => `/votos_titulo/${encodeURIComponent(val)}`
+      },
+      actor: {
+        title: "Búsqueda por Actor",
+        desc: "Cantidad de títulos en los que participó un actor (columna cast) y su score promedio.",
+        endpoint: "GET /get_actor/{nombre_actor}",
+        type: "text",
+        placeholder: "Ej. Nicolas Cage, Adam Sandler, Tom Hanks...",
+        examples: ["Nicolas Cage", "Adam Sandler", "Tom Hanks", "Robert De Niro"],
+        url: (val) => `/get_actor/${encodeURIComponent(val)}`
+      },
+      director: {
+        title: "Búsqueda por Director",
+        desc: "Score promedio y catálogo completo de títulos dirigidos por el director consultado.",
+        endpoint: "GET /get_director/{nombre_director}",
+        type: "text",
+        placeholder: "Ej. Martin Scorsese, Steven Spielberg, Tim Burton...",
+        examples: ["Martin Scorsese", "Steven Spielberg", "Tim Burton", "Quentin Tarantino"],
+        url: (val) => `/get_director/${encodeURIComponent(val)}`
+      },
+      mes: {
+        title: "Títulos Incorporados por Mes",
+        desc: "Cantidad total de títulos agregados al catálogo en un mes determinado (sin distinción de año ni plataforma).",
+        endpoint: "GET /cantidad_filmaciones_mes/{mes}",
+        type: "select",
+        options: ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
+        url: (val) => `/cantidad_filmaciones_mes/${encodeURIComponent(val)}`
+      },
+      dia: {
+        title: "Títulos Incorporados por Día de la Semana",
+        desc: "Cantidad total de títulos agregados al catálogo en un día de la semana específico.",
+        endpoint: "GET /cantidad_filmaciones_dia/{dia}",
+        type: "select",
+        options: ["lunes","martes","miercoles","jueves","viernes","sabado","domingo"],
+        url: (val) => `/cantidad_filmaciones_dia/${encodeURIComponent(val)}`
+      }
+    };
+
+    const PLAT_LABELS = {
+      netflix: "Netflix",
+      amazon_prime: "Amazon Prime",
+      hulu: "Hulu",
+      disney_plus: "Disney+"
+    };
+
+    let currentTab = "recomendacion";
+
+    const tabsEl = document.getElementById("tabs");
+    const panelTitle = document.getElementById("panel-title");
+    const panelDesc = document.getElementById("panel-desc");
+    const panelEndpoint = document.getElementById("panel-endpoint");
+    const textInput = document.getElementById("text-input");
+    const selectInput = document.getElementById("select-input");
+    const examplesRow = document.getElementById("examples-row");
+    const resultArea = document.getElementById("result-area");
+    const form = document.getElementById("query-form");
+    const submitBtn = document.getElementById("submit-btn");
+
+    function platBadge(plat) {
+      const label = PLAT_LABELS[plat] || plat;
+      return `<span class="plat-badge plat-${plat}">${label}</span>`;
+    }
+
+    function setTab(tabKey) {
+      currentTab = tabKey;
+      const cfg = CONFIG[tabKey];
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabKey);
+      });
+
+      panelTitle.textContent = cfg.title;
+      panelDesc.textContent = cfg.desc;
+      panelEndpoint.textContent = cfg.endpoint;
+
+      if (cfg.type === "select") {
+        textInput.style.display = "none";
+        textInput.required = false;
+        selectInput.style.display = "block";
+        selectInput.innerHTML = cfg.options.map(opt =>
+          `<option value="${opt}">${opt.charAt(0).toUpperCase() + opt.slice(1)}</option>`
+        ).join("");
+        examplesRow.innerHTML = "";
+      } else {
+        selectInput.style.display = "none";
+        textInput.style.display = "block";
+        textInput.required = true;
+        textInput.value = "";
+        textInput.placeholder = cfg.placeholder;
+        examplesRow.innerHTML = `<span>Probar con:</span>` + cfg.examples.map(ex =>
+          `<button type="button" class="chip" data-val="${ex}">${ex}</button>`
+        ).join("");
+      }
+
+      resultArea.innerHTML = `<div class="empty-state">Elegí un ejemplo o escribí una consulta para ver los resultados en vivo.</div>`;
+    }
+
+    tabsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (btn) setTab(btn.dataset.tab);
+    });
+
+    examplesRow.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      textInput.value = chip.dataset.val;
+      runQuery(chip.dataset.val);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = CONFIG[currentTab].type === "select" ? selectInput.value : textInput.value.trim();
+      if (!val) return;
+      runQuery(val);
+    });
+
+    async function runQuery(val) {
+      const cfg = CONFIG[currentTab];
+      submitBtn.disabled = true;
+      resultArea.innerHTML = `<div class="loading"><div class="spinner"></div> Consultando API...</div>`;
+
+      try {
+        const res = await fetch(cfg.url(val));
+        const data = await res.json();
+
+        if (!res.ok) {
+          resultArea.innerHTML = `<div class="alert-error"><strong>Error ${res.status}:</strong> ${data.detail || "No se encontraron resultados."}</div>`;
+          return;
+        }
+        renderResult(currentTab, data);
+      } catch (err) {
+        resultArea.innerHTML = `<div class="alert-error">Error de conexión con la API. Intentá nuevamente en unos segundos.</div>`;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function renderResult(tab, data) {
+      if (tab === "recomendacion") {
+        const cards = data.recomendaciones.map((title, i) => `
+          <div class="rec-card">
+            <div class="rec-rank">#${i + 1}</div>
+            <div class="item-title">${title}</div>
+          </div>
+        `).join("");
+        resultArea.innerHTML = `
+          <div><strong>${data.mensaje}</strong></div>
+          <div class="rec-list">${cards}</div>
+        `;
+        return;
+      }
+
+      if (tab === "mes" || tab === "dia") {
+        resultArea.innerHTML = `
+          <div class="stat-hero">
+            <div>
+              <div style="font-size:15px;font-weight:600;">${data.mensaje}</div>
+              <div class="stat-note">${data.nota || ""}</div>
+            </div>
+            <div class="stat-number">${data.cantidad.toLocaleString("es-AR")}</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "actor") {
+        resultArea.innerHTML = `
+          <div class="stat-hero">
+            <div>
+              <div style="font-size:18px;font-weight:700;margin-bottom:4px;">${data.actor}</div>
+              <div style="font-size:14.5px;color:#d0d5dd;">${data.mensaje}</div>
+              <div class="stat-note">${data.nota || ""}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stat-number">${data.cantidad_titulos}</div>
+              <span class="score-pill">★ ${data.score_promedio}</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "score" || tab === "votos") {
+        const items = data.coincidencias ? data.coincidencias : [data];
+        const cards = items.map(item => {
+          if (!item.titulo) {
+            return `<div class="item-card"><div style="color:#fcd34d;">${item.mensaje}</div></div>`;
+          }
+          return `
+            <div class="item-card">
+              <div class="item-title">${item.titulo}</div>
+              <div class="meta-row">
+                ${platBadge(item.plataforma)}
+                <span>Estreno: <strong>${item.anio_estreno}</strong></span>
+              </div>
+              <div class="meta-row" style="margin-top:12px;">
+                <span class="score-pill">★ ${item.score}</span>
+                ${item.cantidad_valoraciones ? `<span><strong>${item.cantidad_valoraciones}</strong> valoraciones</span>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+        resultArea.innerHTML = `
+          ${data.coincidencias ? `<div style="margin-bottom:10px;color:#c7d2fe;font-weight:600;">${data.mensaje}</div>` : ""}
+          <div class="cards-grid">${cards}</div>
+        `;
+        return;
+      }
+
+      if (tab === "director") {
+        const cards = data.titulos.map(t => `
+          <div class="item-card">
+            <div class="item-title">${t.titulo}</div>
+            <div class="meta-row">
+              ${platBadge(t.plataforma)}
+              <span>${t.tipo || ""}</span>
+            </div>
+            <div class="meta-row">
+              <span>Año: <strong>${t.anio_estreno ?? "-"}</strong></span>
+              <span>Duración: <strong>${t.duracion ?? "-"}</strong></span>
+              <span class="score-pill">★ ${t.score ?? "-"}</span>
+            </div>
+          </div>
+        `).join("");
+        resultArea.innerHTML = `
+          <div class="stat-hero" style="margin-bottom:16px;">
+            <div>
+              <div style="font-size:18px;font-weight:700;">${data.director}</div>
+              <div style="font-size:14px;color:#d0d5dd;">${data.mensaje}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stat-number">${data.cantidad_titulos}</div>
+              <span class="score-pill">★ ${data.score_promedio}</span>
+            </div>
+          </div>
+          <div class="cards-grid">${cards}</div>
+        `;
+      }
+    }
+
+    // Inicializar pestaña por defecto
+    setTab("recomendacion");
+  </script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # API FastAPI - Proyecto Final MLOps
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from pathlib import Path
 import pandas as pd
 import unicodedata
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -41,9 +43,12 @@ matriz_tfidf = vectorizador.fit_transform(texto_rec)
 # Umbral justificado en el EDA (distribución de valoraciones: min=54, mediana=87, max=125)
 UMBRAL_VOTOS = 100
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def raiz():
-    return {"mensaje": "API de películas en funcionamiento. Visita /docs para probar los endpoints."}
+    html_path = Path(__file__).parent / "index.html"
+    if html_path.exists():
+        return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>API de películas en funcionamiento</h1><p>Visita <a href='/docs'>/docs</a></p>")
 
 @app.get("/cantidad_filmaciones_mes/{mes}")
 def cantidad_filmaciones_mes(mes: str):
