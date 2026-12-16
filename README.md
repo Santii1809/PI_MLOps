@@ -6,10 +6,8 @@ Este proyecto simula el flujo completo de trabajo de un **MLOps Engineer** para 
 
 ## 🌐 Enlace a la API desplegada
 
-* **API en Render:** `[PEGAR AQUÍ TU ENLACE DE RENDER, ej. https://tu-api.onrender.com]`
-* **Documentación interactiva (Swagger UI):** `[PEGAR AQUÍ TU ENLACE DE RENDER]/docs`
+* **API en Render:** `[https://pi-mlops-918s.onrender.com/docs](https://pi-mlops-918s.onrender.com/docs)`
 
-*(Nota: Al estar alojada en el plan gratuito de Render, la primera consulta tras un período de inactividad puede demorar unos segundos mientras el servidor se reactiva).*
 
 ---
 
@@ -111,5 +109,3 @@ PI_MLOps/
 
 * Las consultas por mes y día (`cantidad_filmaciones_mes` y `cantidad_filmaciones_dia`) se calculan únicamente sobre registros con `date_added` no nulo, por lo que excluyen casi la totalidad del catálogo de Amazon Prime.
 * Las consultas por actor y director (`get_actor` y `get_director`) no reflejan el catálogo de Hulu debido a que dicha plataforma no provee esos campos.
-
-[https://pi-mlops-918s.onrender.com/docs](https://pi-mlops-918s.onrender.com/docs)
